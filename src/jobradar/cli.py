@@ -16,7 +16,6 @@ from .storage.repository import SqlBudgetRepository
 
 logger = logging.getLogger(__name__)
 
-# Регистрация фабрик для Крока 7 из предыдущей лабораторной
 FACTORIES: dict[str, Callable[[Path], Sourse]] = {
     ".jsonl": JsonlSource,
     ".csv": CsvSource,
@@ -33,9 +32,8 @@ def build_source(path: Path) -> Sourse:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="JobRadar CLI tool")
-    parser.add_argument("paths", nargs="+", type=Path, help="Пути к файлам данных")
+    parser.add_argument("paths", nargs="+", type=Path, help="Шляхи до файлів даних")
 
-    # Крок 7: Добавляем флаг --log-level
     parser.add_argument(
         "--log-level",
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
@@ -63,7 +61,6 @@ def main() -> None:
     args = build_parser().parse_args()
     settings = Settings()
 
-    # Порядок приоритетов: флаг из CLI перекрывает настройки из .env
     setup(args.log_level or settings.log_level)
 
     try:
@@ -73,11 +70,9 @@ def main() -> None:
         else:
             stats = Pipeline(sources).run()
     except JobRadarError as exc:
-        # Логируем только понятное сообщение без страшного Traceback для пользователя
         logger.error("%s", exc)
         raise SystemExit(1) from exc
 
-    # Бизнес-ответ пользователю остается в print
     print(f"Прочитано записів: {stats.read}")
     print(f"Відхилено: {stats.invalid}")
     print(f"Дублікатів: {stats.duplicates}")
